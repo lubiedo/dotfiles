@@ -92,7 +92,7 @@ function filesum() {
     echo -n "* File: " && basename $FILE
     echo -n "* Size: " && stat -f '%z' $FILE
     echo -n "* Type: " && file -b $FILE
-    echo -n "* MD5: " && md5 -q $FILE
+    echo -n "* MD5: " && md5 -t < $FILE
     echo -n "* SHA1: " && (shasum -a 1 $FILE | cut -d' ' -f1)
     echo -n "* SHA256: " && (shasum -a 256 $FILE | cut -d' ' -f1)
   done
