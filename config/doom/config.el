@@ -48,6 +48,7 @@
                                 ("jpg" . "open")
                                 ("pdf" . "open")
                                 ("png" . "open"))))
+(setq dired-omit-extensions (remove ".bin" dired-omit-extensions)) ;; stop hiding the .bin
 ;;}}}
 
 ;; org {{{
@@ -161,7 +162,10 @@
                        ("https://hackaday.com/blog/feed/" tech)
                        ("https://www.bunniestudios.com/blog/feed/" tech blog)
 		       ("https://shkspr.mobi/blog/feed/atom/" tech blog)
-		       ("https://maya.land/feed.xml" tech blog))))
+		       ("https://maya.land/feed.xml" tech blog)
+                       ("https://solarpunks.net/rss" tech blog)
+                       ("https://aartaka.me/rss.xml" tech blog)
+                       ("https://lobste.rs/rss" tech))))
 
 (use-package elfeed-goodies
   :init
@@ -174,18 +178,17 @@
 ;; faces
 (defface elfeed-security
   '((t
-     :background "#f12200"))
+     :foreground "#f12200"))
   "Face for security entries"
   :group 'elfeed)
 (defface elfeed-hn
   '((t
-     :background "#FF5900"))
+     :foreground "#FF5900"))
   "Face for hackernews entries"
   :group 'elfeed)
 
-(push '(hn elfeed-hn
-        security elfeed-security)
-      elfeed-search-face-alist)
+(dolist (e '((hn elfeed-hn) (security elfeed-security)) elfeed-search-face-alist)
+  (push e elfeed-search-face-alist))
 ;; }}}
 
 ;; macos {{{
@@ -229,7 +232,11 @@
 (global-set-key (kbd "C-x t <right>") (cmd! (tab-bar-switch-to-next-tab) :wk "Move to right tab"))
 (global-set-key (kbd "C-x t <left>") (cmd! (tab-bar-switch-to-prev-tab) :wk "Move to left tab"))
 ;; }}}
-;;
+
+;; compilation {{{
+(add-hook 'yara-mode-hook (lambda ()
+                       (setq compile-command "yara -r %f .")))
+;; }}}
 
 ;; functions {{{
 (defun int/zettelkasten ()
