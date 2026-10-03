@@ -165,7 +165,9 @@
 		       ("https://maya.land/feed.xml" tech blog)
                        ("https://solarpunks.net/rss" tech blog)
                        ("https://aartaka.me/rss.xml" tech blog)
-                       ("https://lobste.rs/rss" tech))))
+                       ("https://lobste.rs/rss" tech)))
+  (set-face-attribute 'elfeed-search-title-face nil :strike-through t)
+  (set-face-attribute 'elfeed-search-unread-title-face nil :strike-through nil))
 
 (use-package elfeed-goodies
   :init
