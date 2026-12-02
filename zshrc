@@ -1,6 +1,5 @@
 # vim: set foldmethod=marker:
-LOAD_DIR=${(%):-%d}
-
+LOAD_DIR=${"$(realpath ${(%):-%x})":h}
 
 # setopts {{{
 setopt prompt_subst
