@@ -1,20 +1,19 @@
 # vim: set foldmethod=marker:
+LOAD_DIR=${(%):-%d}
+
+
+# setopts {{{
+setopt prompt_subst
+setopt auto_cd
+setopt auto_pushd
+setopt pushd_ignore_dups
+setopt pushdminus
+# }}}
+
 # env {{{
-# Path to your oh-my-zsh installation.
-export ZSH="${HOME}/.oh-my-zsh"
-
-ZSH_THEME="minimal"
-ZSH_COLORIZE_TOOL=pygmentize
-ZSH_COLORIZE_STYLE=rrt
-DISABLE_MAGIC_FUNCTIONS=true
-
 IS_MACOS() { [[ $(uname) == "Darwin" ]]; }
-
-export UPDATE_ZSH_DAYS=6
 IS_MACOS && export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
-plugins=(git brew virtualenv colored-man-pages colorize fancy-ctrl-z fzf)
-
-source $ZSH/oh-my-zsh.sh
+plugins=(git brew virtualenv colored-man-pages colorize )
 
 # Preferred editor for local and remote sessions
 export EDITOR='vim'
@@ -27,50 +26,77 @@ export PATH="${HOME}/bin:$PATH"
 export PATH="${HOME}/.config/emacs/bin:$PATH"
 IS_MACOS && export PATH="/usr/local/opt/openjdk/bin:$PATH"
 export TERM="xterm-256color"
-# }}}
-
-# minimal theme overwrite {{{
-export ZSH_THEME_GIT_PROMPT_PREFIX="%{$reset_color%}%{$fg[white]%}"
-export ZSH_THEME_GIT_PROMPT_SUFFIX=""
-export ZSH_THEME_GIT_PROMPT_DIRTY="%{$fg[red]%};%{$fg[white]%}%{$reset_color%}"
-export ZSH_THEME_GIT_PROMPT_CLEAN="%{$reset_color%}"
-
-vcs_status() {
-  if (( ${+functions[in_svn]} )) && in_svn; then
-    svn_prompt_info
-  elif (( ${+functions[in_hg]} )) && in_hg; then
-    hg_prompt_info
-  else
-    if ! __git_prompt_git rev-parse --git-dir &> /dev/null \
-       || [[ "$(__git_prompt_git config --get oh-my-zsh.hide-info 2>/dev/null)" == 1 ]]; then
-      return 0
-    else
-      echo "${ZSH_THEME_GIT_PROMPT_PREFIX}$(parse_git_dirty)${ZSH_THEME_GIT_PROMPT_SUFFIX}"
-    fi
-  fi
-}
-export PROMPT='$(vcs_status)%(?,%{$fg[green]%};,%{$fg[red]%};)%{$reset_color%}%b '
-# }}}
 
 # Local zshrc
 source ${HOME}/.local.zshrc
+
+# load zsh libs (basically, a lot of them stolen from omz)
+for _file in ${LOAD_DIR}/lib/zsh/*.zsh;do
+    source "$_file"
+done
+
+# fzf setup
+eval "$(fzf --zsh)"
 
 # enables macOS to do wordleft/wordright
 if IS_MACOS; then
   bindkey "^[[1;3C" forward-word
   bindkey "^[[1;3D" backward-word
 fi
+# }}}
+
+# minimal prompt {{{
+function is_git_repo() {
+    git rev-parse --show-toplevel 2>/dev/null
+}
+function _git_prompt() {
+    local repo
+    if which git &>/dev/null;then
+        if repo=$(is_git_repo) && [[ -n "$repo" ]]; then
+            echo "(git:$repo:t) "
+            return
+        fi
+    fi
+}
+autoload -U colors && colors
+export PROMPT='$(_git_prompt)%(?,%{$fg[green]%};,%{$fg[red]%};)%{$reset_color%}%b '
+# }}}
 
 #aliases {{{
+#
+alias -g ...='../..'
+alias -g ....='../../..'
+alias -g .....='../../../..'
+alias -g ......='../../../../..'
+
+alias -- -='cd -'
+alias 1='cd -1'
+alias 2='cd -2'
+alias 3='cd -3'
+alias 4='cd -4'
+alias 5='cd -5'
+alias 6='cd -6'
+alias 7='cd -7'
+alias 8='cd -8'
+alias 9='cd -9'
+
+alias md='mkdir -p'
+alias rd=rmdir
+
+alias lsa='ls -lah'
+alias l='ls -lah'
+alias ll='ls -lh'
+alias la='ls -lAh'
 alias lnew='ll -snew'
+
+alias python='python3'
 alias webserve='python3 -m http.server 8080'
-alias emacstart="emacs --bg-daemon && emacsclient -c"
+
 [ -f /usr/local/bin/vim ] && alias vim='/usr/local/bin/vim'
 
 if IS_MACOS; then
   [ -d /opt/homebrew/Cellar/binutils ]&& alias strings="/opt/homebrew/Cellar/binutils/*/bin/gstrings"
   alias sha256="shasum -a 256"
-  alias diec="~/Applications/DiE.app/Contents/MacOS/diec"
   if which gfind >/dev/null; then
     alias find='gfind'
   fi
@@ -78,8 +104,6 @@ fi
 # }}}
 
 # functions {{{
-function fullpath() { echo $(pwd)/${1/.\//} }
-
 function filesum() {
   local FILES=( $* )
   OLDIFS=$IFS
@@ -123,7 +147,7 @@ function alias-noglob {
     done
 }
 
-python3.11 <<EOF 2>/dev/null | alias-noglob
+python3 <<EOF 2>/dev/null | alias-noglob
 import pkg_resources
 for ep in pkg_resources.iter_entry_points('console_scripts'):
     if ep.module_name.startswith('refinery'):
