@@ -39,8 +39,8 @@ eval "$(fzf --zsh)"
 
 # enables macOS to do wordleft/wordright
 if IS_MACOS; then
-  bindkey "^[[1;3C" forward-word
-  bindkey "^[[1;3D" backward-word
+  bindkey "\e[1;5C" forward-word
+  bindkey "\e[1;5D" backward-word
 fi
 # }}}
 
